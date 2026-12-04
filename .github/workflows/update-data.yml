@@ -1,0 +1,42 @@
+name: Mise à jour données semis (horaire)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 14-22 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Recuperer les barres horaires
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+        run: python fetch_data.py
+
+      - name: Commit des donnees
+        run: |
+          git config user.name  "elmet-data-bot"
+          git config user.email "actions@github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Pas de changement."
+          else
+            git commit -m "data: maj horaire $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
