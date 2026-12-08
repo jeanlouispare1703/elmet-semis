@@ -1,0 +1,45 @@
+name: Historique 10 ans (Alpha Vantage)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 3 * * *"      # chaque nuit jusqu'à ce que tout soit récupéré
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer pandas
+        run: pip install pandas
+
+      - name: Telecharger les mois manquants
+        env:
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+        run: python fetch_history.py
+
+      - name: Commit des donnees
+        run: |
+          git config user.name  "elmet-data-bot"
+          git config user.email "actions@github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Pas de changement."
+          else
+            git commit -m "data: historique 10 ans $(date -u +'%Y-%m-%d')"
+            git push
+          fi
