@@ -30,8 +30,8 @@ import pandas as pd
 API_KEY = os.environ.get("ALPHAVANTAGE_API_KEY", "").strip()
 SYMBOLS = ["SOXL", "SOXX"]
 START = (2016, 12)           # 10 ans en arrière à partir de décembre 2026
-MAX_REQUESTS_PER_RUN = 22    # marge sous la limite gratuite de 25 / jour
-PAUSE_SECONDS = 13           # 5 requêtes / minute maximum
+MAX_REQUESTS_PER_RUN = 260   # plan Premium : pas de plafond quotidien (SOXL + SOXX = ~242 mois)
+PAUSE_SECONDS = 1            # Premium : 75 requêtes / minute
 HIST = os.path.join("data", "history")
 
 
