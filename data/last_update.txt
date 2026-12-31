@@ -1,3 +1,3 @@
-2026-12-31 15:22:08 UTC
+2026-12-31 16:21:48 UTC
 symbols=SOXL,SOXX
 interval=1h
